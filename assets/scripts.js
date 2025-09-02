@@ -1,0 +1,85 @@
+
+document.addEventListener('DOMContentLoaded', () => {
+  // Register the ScrollTrigger plugin with GSAP
+  gsap.registerPlugin(ScrollTrigger);
+
+  let progressContainer = document.querySelector('.progress-container');
+  let url = progressContainer.getAttribute('data-url');
+  let progressCircle = document.querySelector('.progress-circle');
+  let progressText = document.querySelector('.progress-text');
+  let circumference = progressCircle.getTotalLength();
+  progressCircle.style.strokeDasharray = circumference;
+  progressCircle.style.strokeDashoffset = circumference;
+
+  let scrollTrigger = document.querySelector(".scroll-section");
+  let scrollableRow1 = document.querySelector(".scroll__wrapper.row1");
+  let totalScroll = scrollableRow1.scrollWidth - scrollableRow1.offsetWidth;
+  let scrollableRow2 = document.querySelector(".scroll__wrapper.row2");
+  let totalScrollRow2 = scrollableRow2.scrollWidth - scrollableRow2.offsetWidth;
+  gsap.set(scrollableRow2, { x: -totalScrollRow2 });
+  // Set initial dash array and offset for the circle
+  gsap.set(progressCircle, {
+    strokeDasharray: circumference,
+    strokeDashoffset: circumference,
+  });
+
+  const tl = gsap.timeline({
+    ease: 'power1.inOut',
+    repeatRefresh: true,
+    scrollTrigger: {
+      trigger: scrollTrigger,
+      start: "top top",
+      scrub: true,
+      pin: true,
+      toggleActions: "play none none reverse",
+    }
+  });
+  tl.to(scrollableRow1, {
+    x: -totalScroll
+  })
+    .to(scrollableRow2, {
+      x: 0
+    }, 0);
+
+  gsap.to(progressContainer, {
+    opacity: 1,
+    duration: 0.3,
+    ease: 'power1.inOut',
+    scrollTrigger: {
+      trigger: scrollTrigger,
+      start: "top top",
+      toggleActions: "play none none reverse",
+    }
+  })
+
+
+  gsap.to(progressCircle, {
+    strokeDashoffset: 0,
+    ease: "none",
+    scrollTrigger: {
+      trigger: scrollTrigger,
+      start: "top top",
+      end: "bottom top",
+      scrub: 1,
+      onUpdate: (self) => {
+        // Get the current progress of the ScrollTrigger
+        const progress = Math.round(self.progress * 100);
+
+        // Update the progress text
+        progressText.textContent = `${progress}%`;
+
+        // Change text when progress is complete
+        if (progress >= 99) {
+          progressText.innerHTML = `<a href="${url}">Complete!</a>`;
+        }
+      }
+    }
+  });
+  let resizeTimer;
+  // Rebuild on resize so dimensions recalc
+  window.addEventListener('resize', () => {
+    resizeTimer = setTimeout(() => {
+      ScrollTrigger.refresh();
+    }, 120);
+  });
+});
