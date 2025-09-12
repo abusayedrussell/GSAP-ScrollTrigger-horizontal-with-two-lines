@@ -1,29 +1,22 @@
 
+
 document.addEventListener('DOMContentLoaded', () => {
   // Register the ScrollTrigger plugin with GSAP
   gsap.registerPlugin(ScrollTrigger);
-
-  let progressContainer = document.querySelector('.progress-container');
-  let url = progressContainer.getAttribute('data-url');
-  let progressCompleteText = progressContainer.getAttribute('data-text');
-  let progressCircle = document.querySelector('.progress-circle');
-  let progressText = document.querySelector('.progress-text');
-  let circumference = progressCircle.getTotalLength();
-  progressCircle.style.strokeDasharray = circumference;
-  progressCircle.style.strokeDashoffset = circumference;
+  let $gallerySettings = document.querySelector('.scroll-wrapper');
+  if ($gallerySettings.length === 0) return;
+  let controls = JSON.parse($gallerySettings.getAttribute("data-settings"));
+  let enableScrollTrigger = typeof (controls.scroll_trigger) != "undefined" ? controls.scroll_trigger === 'yes' ? true : false : false;
+  let showProgressbar = typeof (controls.progress_bar) != "undefined" ? controls.progress_bar === 'yes' ? true : false : false;
 
   let scrollTrigger = document.querySelector(".scroll-section");
-  let scrollableRow1 = document.querySelector(".scroll__wrapper.row1");
+  
+if(enableScrollTrigger){
+    let scrollableRow1 = document.querySelector(".scroll__wrapper.row1");
   let totalScroll = scrollableRow1.scrollWidth - scrollableRow1.offsetWidth;
   let scrollableRow2 = document.querySelector(".scroll__wrapper.row2");
   let totalScrollRow2 = scrollableRow2.scrollWidth - scrollableRow2.offsetWidth;
   gsap.set(scrollableRow2, { x: -totalScrollRow2 });
-  // Set initial dash array and offset for the circle
-  gsap.set(progressCircle, {
-    strokeDasharray: circumference,
-    strokeDashoffset: circumference,
-  });
-
   const tl = gsap.timeline({
     ease: 'power1.inOut',
     repeatRefresh: true,
@@ -41,7 +34,19 @@ document.addEventListener('DOMContentLoaded', () => {
     .to(scrollableRow2, {
       x: 0
     }, 0);
-
+if(showProgressbar){
+    let progressContainer = document.querySelector('.progress-container');
+  let url = progressContainer.getAttribute('data-url');
+  let progressCompleteText = progressContainer.getAttribute('data-text');
+  let progressCircle = document.querySelector('.progress-circle');
+  let progressText = document.querySelector('.progress-text');
+  let circumference = progressCircle.getTotalLength();
+  progressCircle.style.strokeDasharray = circumference;
+  progressCircle.style.strokeDashoffset = circumference;
+  gsap.set(progressCircle, {
+    strokeDasharray: circumference,
+    strokeDashoffset: circumference,
+  });
   gsap.to(progressContainer, {
     opacity: 1,
     duration: 0.3,
@@ -72,11 +77,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Change text when progress is complete
         if (progress >= 99) {
-          progressText.innerHTML = `<a href="${url}">${progressCompleteText}</a>`;
+         if (url != '') {
+            progressText.innerHTML = `<a href="${url}">${progressCompleteText}</a>`;
+          } else {
+            progressText.innerHTML = `${progressCompleteText}`;
+          }
         }
       }
     }
   });
+}
+}
   let resizeTimer;
   // Rebuild on resize so dimensions recalc
   window.addEventListener('resize', () => {
