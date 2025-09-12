@@ -5,6 +5,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   let progressContainer = document.querySelector('.progress-container');
   let url = progressContainer.getAttribute('data-url');
+  let progressCompleteText = progressContainer.getAttribute('data-text');
   let progressCircle = document.querySelector('.progress-circle');
   let progressText = document.querySelector('.progress-text');
   let circumference = progressCircle.getTotalLength();
@@ -71,7 +72,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Change text when progress is complete
         if (progress >= 99) {
-          progressText.innerHTML = `<a href="${url}">Complete!</a>`;
+          progressText.innerHTML = `<a href="${url}">${progressCompleteText}</a>`;
         }
       }
     }
