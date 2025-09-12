@@ -31,7 +31,7 @@ document.addEventListener('DOMContentLoaded', () => {
       start: "top top",
       scrub: true,
       pin: true,
-      toggleActions: "play none none reverse",
+      invalidateOnRefresh: true,
     }
   });
   tl.to(scrollableRow1, {
@@ -48,7 +48,7 @@ document.addEventListener('DOMContentLoaded', () => {
     scrollTrigger: {
       trigger: scrollTrigger,
       start: "top top",
-      toggleActions: "play none none reverse",
+      invalidateOnRefresh: true,
     }
   })
 
@@ -61,6 +61,7 @@ document.addEventListener('DOMContentLoaded', () => {
       start: "top top",
       end: "bottom top",
       scrub: 1,
+      invalidateOnRefresh: true,
       onUpdate: (self) => {
         // Get the current progress of the ScrollTrigger
         const progress = Math.round(self.progress * 100);
